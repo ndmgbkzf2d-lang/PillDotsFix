@@ -1,0 +1,6 @@
+.theos/
+packages/old/
+*.o
+*.d
+*.Td
+.DS_Store
