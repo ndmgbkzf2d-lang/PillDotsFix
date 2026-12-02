@@ -1,6 +1,6 @@
 Package: com.tech.pilldotsfix
 Name: PillDotsFix
-Version: 0.0.2
+Version: 0.0.3
 Architecture: iphoneos-arm64
 Description: Moves the camera/microphone recording indicator inside the Dynamic Pill (NekoJB). Adds X/Y/Size sliders in Settings.
 Maintainer: Tech

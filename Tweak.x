@@ -35,11 +35,13 @@ static double gLastFlush = 0.0;
 
 static BOOL plOpenLog(void) {
     if (gLogFile) return YES;
-    NSString *cache = @"/var/mobile/Library/Caches/pilldotsfix.log";
-    NSArray *paths = @[@"/tmp/pilldotsfix.log",
-                       @"/var/tmp/pilldotsfix.log",
-                       cache,
-                       [NSTemporaryDirectory() stringByAppendingPathComponent:@"pilldotsfix.log"]];
+    NSArray *paths = [@[@"/var/mobile/Library/Caches/pilldotsfix.log",
+                        @"/var/mobile/Library/Preferences/pilldotsfix.log",
+                        @"/var/mobile/pilldotsfix.log",
+                        @"/var/mobile/Documents/pilldotsfix.log",
+                        @"/tmp/pilldotsfix.log",
+                        @"/var/tmp/pilldotsfix.log"] arrayByAddingObject:
+                      [NSTemporaryDirectory() stringByAppendingPathComponent:@"pilldotsfix.log"]];
     for (NSString *p in paths) {
         FILE *f = fopen(p.fileSystemRepresentation, "a");
         if (f) {
@@ -50,6 +52,15 @@ static BOOL plOpenLog(void) {
         }
     }
     return NO;
+}
+
+/* Маячок в prefs: его видно в Filza даже если записать файл не удалось.
+   Файл: /var/mobile/Library/Preferences/com.tech.pilldotsfix.plist */
+static void plBreadcrumb(NSString *key, NSString *value) {
+    NSUserDefaults *d = [[NSUserDefaults alloc] initWithSuiteName:@"com.tech.pilldotsfix"];
+    if (!d) return;
+    [d setObject:value forKey:key];
+    [d synchronize];
 }
 
 static void plFlush(void) {
@@ -315,10 +326,35 @@ static void plStartWatchdog(void) {
 
 #pragma mark - Запуск
 
+/* Визуальный маячок: красный квадрат в левом верхнем углу на 8 секунд.
+   Если его видно после respring — dylib точно загрузился. */
+static void plShowBeacon(void) {
+    UIWindow *w = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 44, 44)];
+    w.windowLevel = 10000000;
+    w.backgroundColor = [UIColor redColor];
+    w.hidden = NO;
+
+    UILabel *lbl = [[UILabel alloc] initWithFrame:CGRectMake(44, 4, 220, 26)];
+    lbl.text = @"PillDotsFix LOADED";
+    lbl.textColor = [UIColor redColor];
+    lbl.font = [UIFont boldSystemFontOfSize:15];
+    lbl.backgroundColor = [UIColor blackColor];
+    [w addSubview:lbl];
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8 * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        w.hidden = YES;
+    });
+}
+
 %hook SpringBoard
 
 - (void)applicationDidFinishLaunching:(id)application {
     %orig;
+
+    plBreadcrumb(@"plLastLaunch",
+                 [NSString stringWithFormat:@"%.0f", CFAbsoluteTimeGetCurrent()]);
+    plBreadcrumb(@"plLogPath", gLogPath ?: @"(none)");
 
     plog(@"=================================================");
     plog(@"PillDotsFix DIAGNOSTIC start  log=%@", gLogPath ?: @"(none)");
@@ -337,20 +373,30 @@ static void plStartWatchdog(void) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(d * NSEC_PER_SEC)),
                        dispatch_get_main_queue(), ^{
             NSString *tag = [NSString stringWithFormat:@"t=%.0fs", d];
+            plBreadcrumb(@"plSnapshot", tag);
             plDumpWindows(tag);
             if (d < 10.0) plDumpHierarchy(tag);
         });
     }
 
     plStartWatchdog();
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(12 * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+        plShowBeacon();
+    });
 }
 
 %end
 
 %ctor {
+    plBreadcrumb(@"plCtor", @"loaded");
+
     if (!plOpenLog()) {
+        plBreadcrumb(@"plLogPath", @"(FAILED to open)");
         NSLog(@"[PillDotsFix] cannot open any log file");
     } else {
+        plBreadcrumb(@"plLogPath", gLogPath);
         NSDictionary *attrs = [[NSFileManager defaultManager] attributesOfItemAtPath:gLogPath error:nil];
         if ([attrs fileSize] > 2 * 1024 * 1024) {
             [[NSFileManager defaultManager] removeItemAtPath:gLogPath error:nil];
