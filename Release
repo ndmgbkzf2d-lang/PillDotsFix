@@ -3,15 +3,15 @@ Label: PillDotsFix
 Suite: stable
 Version: 1.0
 Codename: ios
-Date: Ср, 02 дек 2026 19:00:17 UTC
+Date: Пт, 04 дек 2026 13:30:55 UTC
 Architectures: iphoneos-arm64 iphoneos-arm
 Components: main
 Description: PillDotsFix Repo
 MD5Sum:
- b5775117419987abcff650785a03acb8             1064 Packages
- 4a3f08a8ca929bf49439eefa79b9131c              672 Packages.bz2
- d053d26e5223aab981c01e1bfba5f440              604 Packages.gz
+ b3baaafe28ab678af41cb305d04f5b29             1064 Packages
+ 6bc15cbe084801fa3e31ebee03436672              669 Packages.bz2
+ 4b2600e5702de458dd4df0f1cc4cf7ee              604 Packages.gz
 SHA256:
- 9556f0df46dbb1b3434a9d401581f3f1f92ec1b24ac03860461b449864e57e8d             1064 Packages
- 6e7d331f5b8dc5e7510e3cc75fff9baed962ae4fd8d03b2d7bfb03f76ae0e4af              672 Packages.bz2
- b5491257558dd377accfbd22af00b2aefe7bd51b06709ac5aab9105fb66ef3d0              604 Packages.gz
+ 0bee3a69162880fd5fd6ad5c8ca50de5a454f2d37902f4029bfa7f139ea4134b             1064 Packages
+ 2e86e5632ac9c6febd360aef3332319c29b9449a5396ebcc1caf9d4e000ee2e0              669 Packages.bz2
+ 4bff013b5c6e89ed26dd23cf7a56a2f7ab576d407862ac67826ec38c4f682886              604 Packages.gz

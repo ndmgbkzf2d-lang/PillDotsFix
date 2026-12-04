@@ -10,10 +10,10 @@ Architecture: iphoneos-arm64
 Version: 0.0.3
 Installed-Size: 284
 Filename: packages/com.tech.pilldotsfix_0.0.3_iphoneos-arm64.deb
-Size: 13370
-MD5sum: cc3ef838333a09ffde715662ce6c042c
-SHA1: 04b06393d644da961c955cf27f86ed5cb7abf853
-SHA256: 15013fba0ace909c32cae240fc9ff816ef40c1c1fb06a7ad4cc7b5c809b5d479
+Size: 12188
+MD5sum: 0a078438a66bb200b56b4a20445c1e9f
+SHA1: 51c0062aae68ee6dcb37dce4062f5189edb56daa
+SHA256: 744f050fac45d78f7e010fb81108095d27125b80599c7351a9c69296ef911a7a
 
 Package: com.tech.pilltranslator
 Name: pilltranslator
